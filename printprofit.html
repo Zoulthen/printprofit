@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101722"><title>PrintProfit</title>
+<style>
+:root{--bg:#0e1520;--panel:#172231;--panel2:#202d3e;--text:#f4f7fb;--muted:#9aabc0;--line:#2b3a4d;--green:#42d392;--blue:#77aaff;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:22px 18px 14px;position:sticky;top:0;background:#101722ed;backdrop-filter:blur(16px);z-index:3;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between}.brand h1{font-size:23px;margin:0;font-weight:800;letter-spacing:-.7px}.brand h1 span{color:var(--green)}.pill{font-size:11px;color:var(--green);border:1px solid #286d53;padding:5px 9px;border-radius:20px}
+main{max-width:760px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:700;margin:7px 0 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:15px}.card small,.muted{color:var(--muted)}.value{font-size:25px;font-weight:800;margin-top:7px;letter-spacing:-.5px}.green{color:var(--green)}.blue{color:var(--blue)}
+.panel{margin-top:13px}.panel h2{font-size:16px;margin:0 0 13px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row strong{font-size:14px}.empty{color:var(--muted);text-align:center;padding:24px 8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#111b28f5;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:10px;padding:5px 8px;display:flex;flex-direction:column;align-items:center;gap:4px}nav button b{font-size:20px;font-weight:500}nav button.active{color:var(--green)}
+button,.btn{border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:#082116;font-weight:750;font-size:14px;cursor:pointer}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#542b35;color:#ffdce0}.full{width:100%;margin-top:12px}
+label{display:block;color:var(--muted);font-size:12px;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#101a27;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--green)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.result{background:#102d25;border:1px solid #286d53;border-radius:14px;padding:15px;margin-top:14px}.result .value{font-size:29px;color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{padding:8px 10px;font-size:12px}.tag{font-size:11px;border-radius:20px;background:var(--panel2);color:var(--muted);padding:4px 8px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}.hint{font-size:12px;color:var(--muted);line-height:1.5}.product{display:flex;justify-content:space-between;gap:12px;align-items:center}.product .meta{color:var(--muted);font-size:12px;margin-top:4px}
+@media(min-width:650px){main{padding:24px}.cards{grid-template-columns:repeat(4,1fr)}}
+</style></head>
+<body>
+<header><div class="brand"><h1>Print<span>Profit</span></h1><span class="pill">BAMBU P1S EDITION</span></div></header>
+<main>
+<section id="home" class="page active">
+ <div class="eyebrow">ÜZLETI ÁTTEKINTÉS</div>
+ <div class="cards">
+  <div class="card"><small>Összes bevétel</small><div class="value" id="revenue">0 Ft</div></div>
+  <div class="card"><small>Összes profit</small><div class="value green" id="profit">0 Ft</div></div>
+  <div class="card"><small>Eladott darab</small><div class="value" id="sold">0</div></div>
+  <div class="card"><small>Termékek</small><div class="value" id="productCount">0</div></div>
+ </div>
+ <div class="panel"><h2>Legutóbbi eladások</h2><div id="recent" class="empty">Még nincs rögzített eladás.</div></div>
+ <div class="panel"><h2>Gyors művelet</h2><div class="actions"><button onclick="showPage('products')">＋ Új termék</button><button class="secondary" onclick="showPage('calculator')">Költség kalkulátor</button><button class="secondary" onclick="showPage('sales')">Eladás rögzítése</button></div></div>
+</section>
+<section id="products" class="page">
+ <div class="eyebrow">TERMÉKKATALÓGUS</div><div class="panel">
+ <h2 id="productFormTitle">Új termék hozzáadása</h2>
+ <input type="hidden" id="editId">
+ <label>Termék neve</label><input id="pname" placeholder="pl. telefontartó">
+ <div class="grid2"><div><label>Filament (gramm / db)</label><input id="pgrams" type="number" min="0" placeholder="85"></div><div><label>Nyomtatási idő (óra / db)</label><input id="phours" type="number" min="0" step=".1" placeholder="3.5"></div></div>
+ <div class="grid2"><div><label>Filament ára (Ft / kg)</label><input id="pprice" type="number" min="0" placeholder="7500"></div><div><label>Eladási ár (Ft / db)</label><input id="psale" type="number" min="0" placeholder="4500"></div></div>
+ <div class="grid2"><div><label>Átlagfogyasztás (kW)</label><input id="pkw" type="number" min="0" step=".01" value=".12"></div><div><label>Áramár (Ft / kWh)</label><input id="pkwh" type="number" min="0" value="70"></div></div>
+ <div class="grid2"><div><label>Egyéb költség (Ft / db)</label><input id="pextra" type="number" min="0" value="0"></div><div><label>Csomagolás (Ft / db)</label><input id="ppack" type="number" min="0" value="0"></div></div>
+ <button class="full" onclick="saveProduct()">Termék mentése</button><button class="full secondary" id="cancelEdit" style="display:none" onclick="clearProductForm()">Mégse</button>
+ </div><div class="panel"><h2>Mentett termékek</h2><div id="productList" class="empty">Még nincs terméked. Add hozzá fent!</div></div>
+</section>
+<section id="calculator" class="page">
+ <div class="eyebrow">GYORS KÖLTSÉGKALKULÁTOR</div><div class="panel"><h2>Nyomtatás költsége</h2>
+ <label>Termék (opcionális)</label><select id="calcProduct" onchange="loadCalcProduct()"><option value="">Egyedi adatok megadása</option></select>
+ <div class="grid2"><div><label>Filament (gramm)</label><input id="cgrams" type="number" value="150" min="0"></div><div><label>Filament ára (Ft/kg)</label><input id="cprice" type="number" value="7500" min="0"></div></div>
+ <div class="grid2"><div><label>Nyomtatási idő (óra)</label><input id="chours" type="number" value="5" min="0" step=".1"></div><div><label>Fogyasztás (kW)</label><input id="ckw" type="number" value=".12" min="0" step=".01"></div></div>
+ <div class="grid2"><div><label>Áramár (Ft/kWh)</label><input id="ckwh" type="number" value="70" min="0"></div><div><label>Egyéb költség (Ft)</label><input id="cextra" type="number" value="100" min="0"></div></div>
+ <button class="full" onclick="calculate()">Költség kiszámítása</button><div class="result"><small class="muted">BECSÜLT ÖNKÖLTSÉG</small><div class="value" id="calcResult">— Ft</div><div class="hint" id="calcBreakdown"></div></div>
+ </div><p class="hint">A fogyasztás alapértelmezésben 120 W-os becslés. A tényleges fogyasztás a nyomtatási feladattól és a fűtéstől is függhet.</p>
+</section>
+<section id="sales" class="page">
+ <div class="eyebrow">ELADÁSOK ÉS PROFIT</div><div class="panel"><h2>Új eladás rögzítése</h2>
+ <label>Termék</label><select id="saleProduct" onchange="loadSaleProduct()"><option value="">Válassz terméket</option></select>
+ <div class="grid2"><div><label>Darabszám</label><input id="saleQty" type="number" min="1" value="1"></div><div><label>Eladási ár / db (Ft)</label><input id="salePrice" type="number" min="0" placeholder="4500"></div></div>
+ <div class="grid2"><div><label>Extra / csomagolás összesen (Ft)</label><input id="saleExtra" type="number" min="0" value="0"></div><div><label>Jutalék (%)</label><input id="saleFee" type="number" min="0" max="100" value="0"></div></div>
+ <button class="full" onclick="addSale()">Eladás mentése</button><p class="hint">Az eladáskor a termék mentett önköltségét használja a rendszer. Az eladási ár és a költségek módosíthatók.</p>
+ </div><div class="panel"><h2>Eladási előzmények</h2><div id="salesList" class="empty">Még nincs eladás rögzítve.</div></div>
+</section>
+<section id="stock" class="page">
+ <div class="eyebrow">FILAMENTKÉSZLET</div><div class="panel"><h2>Tekercs hozzáadása</h2>
+ <label>Filament neve / típusa</label><input id="fname" placeholder="PLA Basic – fekete">
+ <div class="grid2"><div><label>Szín</label><input id="fcolor" placeholder="Fekete"></div><div><label>Anyag</label><select id="ftype"><option>PLA</option><option>PETG</option><option>ABS</option><option>ASA</option><option>TPU</option><option>Más</option></select></div></div>
+ <div class="grid2"><div><label>Tekercs tömege (g)</label><input id="fweight" type="number" value="1000"></div><div><label>Ár (Ft)</label><input id="fprice" type="number" placeholder="7500"></div></div>
+ <label>Jelenleg megmaradt (g)</label><input id="fremaining" type="number" value="1000">
+ <button class="full" onclick="addFilament()">Tekercs mentése</button></div>
+ <div class="panel"><h2>Készleten lévő filamentek</h2><div id="filamentList" class="empty">Még nincs felvitt tekercs.</div></div>
+</section>
+<section id="stats" class="page">
+ <div class="eyebrow">STATISZTIKÁK</div><div class="cards"><div class="card"><small>Összes bevétel</small><div class="value" id="sRevenue">0 Ft</div></div><div class="card"><small>Összes költség</small><div class="value" id="sCost">0 Ft</div></div><div class="card"><small>Összes profit</small><div class="value green" id="sProfit">0 Ft</div></div><div class="card"><small>Profitmarzs</small><div class="value" id="sMargin">0%</div></div></div>
+ <div class="panel"><h2>Havi bontás</h2><div id="monthly" class="empty">A statisztikához rögzíts eladásokat.</div></div>
+ <div class="panel"><h2>Adatok kezelése</h2><button class="secondary" onclick="exportData()">Adatok exportálása (JSON)</button><button class="full danger" onclick="resetData()">Minden adat törlése</button><p class="hint">Az adatok ezen a böngészőn, ezen az eszközön tárolódnak. Törlés vagy böngészőadat-tisztítás előtt exportáld őket.</p></div>
+</section>
+</main>
+<nav>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Főoldal</button>
+ <button data-page="products" onclick="showPage('products')"><b>▦</b>Termékek</button>
+ <button data-page="calculator" onclick="showPage('calculator')"><b>∑</b>Kalkulátor</button>
+ <button data-page="sales" onclick="showPage('sales')"><b>↗</b>Eladások</button>
+ <button data-page="stock" onclick="showPage('stock')"><b>▤</b>Filament</button>
+ <button data-page="stats" onclick="showPage('stats')"><b>▥</b>Statisztika</button>
+</nav>
+<script>
+const KEY='printprofit-v1';let db=JSON.parse(localStorage.getItem(KEY)||'{"products":[],"sales":[],"filaments":[]}');
+const $=id=>document.getElementById(id), num=id=>Math.max(0,Number($(id).value)||0), money=n=>Math.round(n).toLocaleString('hu-HU')+' Ft';
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function cost(p){return p.grams*p.price/1000+p.hours*p.kw*p.kwh+p.extra+p.pack}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));render();window.scrollTo(0,0)}
+function clearProductForm(){['editId','pname','pgrams','phours','pprice','psale'].forEach(x=>$(x).value='');$('pkw').value='.12';$('pkwh').value='70';$('pextra').value='0';$('ppack').value='0';$('productFormTitle').textContent='Új termék hozzáadása';$('cancelEdit').style.display='none'}
+function saveProduct(){let name=$('pname').value.trim();if(!name)return alert('Add meg a termék nevét!');let p={id:$('editId').value||String(Date.now()),name,grams:num('pgrams'),hours:num('phours'),price:num('pprice'),sale:num('psale'),kw:num('pkw'),kwh:num('pkwh'),extra:num('pextra'),pack:num('ppack')};let i=db.products.findIndex(x=>x.id===p.id);if(i<0)db.products.push(p);else db.products[i]=p;clearProductForm();persist();alert('Termék elmentve.')}
+function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;let map={editId:'id',pname:'name',pgrams:'grams',phours:'hours',pprice:'price',psale:'sale',pkw:'kw',pkwh:'kwh',pextra:'extra',ppack:'pack'};Object.entries(map).forEach(([a,b])=>$(a).value=p[b]);$('productFormTitle').textContent='Termék szerkesztése';$('cancelEdit').style.display='block';showPage('products')}
+function deleteProduct(id){if(confirm('Biztosan törlöd ezt a terméket?')){db.products=db.products.filter(x=>x.id!==id);persist()}}
+function calculate(){let grams=num('cgrams'),mat=grams*num('cprice')/1000,elec=num('chours')*num('ckw')*num('ckwh'),total=mat+elec+num('cextra');$('calcResult').textContent=money(total);$('calcBreakdown').textContent=`Filament: ${money(mat)} · Áram: ${money(elec)} · Egyéb: ${money(num('cextra'))}`}
+function loadCalcProduct(){let p=db.products.find(x=>x.id===$('calcProduct').value);if(!p)return;[['cgrams','grams'],['cprice','price'],['chours','hours'],['ckw','kw'],['ckwh','kwh'],['cextra','extra']].forEach(([a,b])=>$(a).value=p[b]);calculate()}
+function loadSaleProduct(){let p=db.products.find(x=>x.id===$('saleProduct').value);if(p){$('salePrice').value=p.sale;$('saleExtra').value=p.pack+p.extra}}
+function addSale(){let p=db.products.find(x=>x.id===$('saleProduct').value);if(!p)return alert('Előbb válassz egy terméket!');let qty=Math.max(1,Math.floor(num('saleQty'))),price=num('salePrice'),extra=num('saleExtra'),fee=num('saleFee');let revenue=qty*price,costTotal=qty*cost(p)+extra+revenue*fee/100;db.sales.unshift({id:String(Date.now()),name:p.name,qty,price,extra,fee,revenue,cost:costTotal,profit:revenue-costTotal,date:new Date().toISOString()});persist();alert('Eladás rögzítve!')}
+function addFilament(){let name=$('fname').value.trim();if(!name)return alert('Add meg a filament nevét!');db.filaments.push({id:String(Date.now()),name,color:$('fcolor').value,type:$('ftype').value,weight:num('fweight'),price:num('fprice'),remaining:num('fremaining')});$('fname').value='';$('fcolor').value='';persist()}
+function deleteFilament(id){if(confirm('Törlöd ezt a tekercset?')){db.filaments=db.filaments.filter(x=>x.id!==id);persist()}}
+function render(){let rev=db.sales.reduce((s,x)=>s+x.revenue,0),costs=db.sales.reduce((s,x)=>s+x.cost,0),prof=rev-costs,qty=db.sales.reduce((s,x)=>s+x.qty,0);
+$('revenue').textContent=money(rev);$('profit').textContent=money(prof);$('sold').textContent=qty;$('productCount').textContent=db.products.length;
+$('recent').innerHTML=db.sales.length?db.sales.slice(0,5).map(s=>`<div class="row"><div><strong>${esc(s.name)}</strong><div class="meta">${new Date(s.date).toLocaleDateString('hu-HU')} · ${s.qty} db</div></div><strong class="${s.profit>=0?'green':'':'red'}">${money(s.profit)}</strong></div>`).join(''):'<div class="empty">Még nincs rögzített eladás.</div>';
+$('productList').innerHTML=db.products.length?db.products.map(p=>`<div class="row product"><div><strong>${esc(p.name)}</strong><div class="meta">${p.grams} g · ${p.hours} óra · önköltség ${money(cost(p))} · eladási ár ${money(p.sale)}</div><div class="meta">Becsült profit: <b class="green">${money(p.sale-cost(p))}/db</b></div></div><div class="actions"><button class="secondary" onclick="editProduct('${p.id}')">Szerkesztés</button><button class="danger" onclick="deleteProduct('${p.id}')">Törlés</button></div></div>`).join(''):'<div class="empty">Még nincs terméked. Add hozzá fent!</div>';
+let opts='<option value="">Válassz terméket</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');let old=$('saleProduct').value,oldc=$('calcProduct').value;$('saleProduct').innerHTML=opts;$('calcProduct').innerHTML='<option value="">Egyedi adatok megadása</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('saleProduct').value=old;$('calcProduct').value=oldc;
+$('salesList').innerHTML=db.sales.length?db.sales.map(s=>`<div class="row"><div><strong>${esc(s.name)} × ${s.qty}</strong><div class="meta">${new Date(s.date).toLocaleString('hu-HU')} · bevétel ${money(s.revenue)} · költség ${money(s.cost)}</div></div><strong class="${s.profit>=0?'green':''}">${money(s.profit)}</strong></div>`).join(''):'<div class="empty">Még nincs eladás rögzítve.</div>';
+$('filamentList').innerHTML=db.filaments.length?db.filaments.map(f=>`<div class="row"><div><strong>${esc(f.name)}</strong><div class="meta">${esc(f.type)} · ${esc(f.color)} · ${f.remaining} / ${f.weight} g · ${money(f.price)}</div></div><button class="danger" onclick="deleteFilament('${f.id}')">Törlés</button></div>`).join(''):'<div class="empty">Még nincs felvitt tekercs.</div>';
+$('sRevenue').textContent=money(rev);$('sCost').textContent=money(costs);$('sProfit').textContent=money(prof);$('sMargin').textContent=(rev?prof/rev*100:0).toFixed(1)+'%';
+let months={};db.sales.forEach(s=>{let k=new Date(s.date).toLocaleDateString('hu-HU',{year:'numeric',month:'long'});months[k]??={r:0,p:0};months[k].r+=s.revenue;months[k].p+=s.profit});$('monthly').innerHTML=Object.keys(months).length?Object.entries(months).map(([m,v])=>`<div class="row"><div><strong>${m}</strong><div class="meta">Bevétel: ${money(v.r)}</div></div><strong class="green">${money(v.p)}</strong></div>`).join(''):'A statisztikához rögzíts eladásokat.'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='printprofit-mentes.json';a.click();URL.revokeObjectURL(a.href)}
+function resetData(){if(confirm('Minden termék, eladás és filament adat végleg törlődik ezen az eszközön. Folytatod?')){db={products:[],sales:[],filaments:[]};persist()}}
+render();calculate();
+</script></body></html>
